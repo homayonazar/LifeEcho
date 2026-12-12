@@ -46,23 +46,6 @@ class LifeEchoHeader extends StatelessWidget {
         ),
         Row(
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: LifeEchoColors.softMint,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: LifeEchoColors.softMintBorder),
-              ),
-              child: Text(
-                'Echo $echoScore/100',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: LifeEchoColors.primaryGreen,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
             CupertinoContextMenu(
               actions: [
                 CupertinoContextMenuAction(

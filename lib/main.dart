@@ -41,20 +41,19 @@ class LifeEchoShell extends StatefulWidget {
 
 class _LifeEchoShellState extends State<LifeEchoShell> {
   int _currentTabIndex = 0;
-  // bool _isLoading = false; // Uncomment to enable tab loading spinner
 
   late List<DailyLog> _weeklyLogs;
-  int _selectedDayIndex = 6; // Today, Sunday Nov 15
+  int _selectedDayIndex = 3; // Today, November 12
 
   WeeklyRoutine _routineB = const WeeklyRoutine(
     name: 'Routine B',
-    subtitle: 'With improvements',
+    subtitle: 'Small improvements',
     sleepHours: 8.0,
     waterLiters: 2.0,
     mealsLabel: 'More balanced',
     balancedMealsPerDay: 3,
     activityMinutes: 30,
-    pollutedMinutes: 30,
+    pollutedMinutes: 20,
   );
 
   late WeeklyRoutine _goalRoutine;
@@ -82,16 +81,7 @@ class _LifeEchoShellState extends State<LifeEchoShell> {
     if (tabIndex == _currentTabIndex) return;
     setState(() {
       _currentTabIndex = tabIndex;
-      // _isLoading = true;
     });
-    // Uncomment below to show a 1-second spinner when switching tabs:
-    // Future.delayed(const Duration(seconds: 1), () {
-    //   if (mounted) {
-    //     setState(() {
-    //       _isLoading = false;
-    //     });
-    //   }
-    // });
   }
 
   void _updateRoutineB(WeeklyRoutine updated) {
@@ -113,7 +103,8 @@ class _LifeEchoShellState extends State<LifeEchoShell> {
       subtitle: 'Current habits',
       sleepHours: today.sleepHours,
       waterLiters: today.waterLiters,
-      mealsLabel: today.balancedMealsCount >= 3 ? 'Balanced' : 'Mostly unhealthy',
+      mealsLabel:
+          today.balancedMealsCount >= 3 ? 'Balanced' : 'Mostly takeaway',
       balancedMealsPerDay: today.balancedMealsCount,
       activityMinutes: today.activityMinutes,
       pollutedMinutes: today.pollutedMinutes,
@@ -126,41 +117,10 @@ class _LifeEchoShellState extends State<LifeEchoShell> {
 
     return Scaffold(
       backgroundColor: LifeEchoColors.background,
-      body:
-          // _isLoading
-          //     ? const Center(
-          //         child: CupertinoActivityIndicator(
-          //           color: LifeEchoColors.primaryGreen,
-          //           radius: 20.0,
-          //           animating: true,
-          //         ),
-          //       )
-          //     :
-          _buildTabBody(_currentTabIndex, today),
-      bottomNavigationBar: CupertinoTabBar(
+      body: _buildTabBody(_currentTabIndex, today),
+      bottomNavigationBar: _LifeEchoBottomBar(
         currentIndex: _currentTabIndex,
         onTap: _navigateToTab,
-        backgroundColor: Colors.white,
-        activeColor: LifeEchoColors.primaryGreen,
-        inactiveColor: LifeEchoColors.textMuted,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.square_list),
-            label: 'Log',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.slider_horizontal_3),
-            label: 'Simulate',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.chart_bar),
-            label: 'Week',
-          ),
-        ],
       ),
     );
   }
@@ -198,11 +158,93 @@ class _LifeEchoShellState extends State<LifeEchoShell> {
         onSetGoalRoutine: _setGoalRoutine,
       );
     }
-    return WeeklyOverviewScreen(
+    return InsightsScreen(
       weeklyLogs: _weeklyLogs,
       selectedDayIndex: _selectedDayIndex,
       onSelectDay: _selectDay,
       goalRoutine: _goalRoutine,
+    );
+  }
+}
+
+class _LifeEchoBottomBar extends StatelessWidget {
+  const _LifeEchoBottomBar({
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const List<({IconData icon, String label})> items = [
+      (icon: CupertinoIcons.home, label: 'Home'),
+      (icon: CupertinoIcons.doc_text, label: 'Log'),
+      (icon: Icons.spa_outlined, label: 'Simulate'),
+      (icon: CupertinoIcons.chart_bar_alt_fill, label: 'Insights'),
+    ];
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(color: LifeEchoColors.divider, width: 0.8),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(items.length, (i) {
+              final bool active = i == currentIndex;
+              return GestureDetector(
+                onTap: () => onTap(i),
+                behavior: HitTestBehavior.opaque,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: active
+                        ? const Color(0xFFD5F0DF)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        items[i].icon,
+                        size: 22,
+                        color: active
+                            ? LifeEchoColors.primaryGreen
+                            : LifeEchoColors.textDark,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        items[i].label,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight:
+                              active ? FontWeight.w700 : FontWeight.w500,
+                          color: active
+                              ? LifeEchoColors.primaryGreen
+                              : LifeEchoColors.textDark,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
     );
   }
 }

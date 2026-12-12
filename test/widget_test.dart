@@ -6,7 +6,9 @@ void main() {
     await tester.pumpWidget(const LifeEchoApp());
 
     expect(find.text('LifeEcho'), findsOneWidget);
-    expect(find.text('Today, Sunday Nov 15'), findsOneWidget);
+    expect(find.text('Good morning'), findsOneWidget);
+    expect(find.text('Today Score'), findsOneWidget);
+    expect(find.textContaining('Amir'), findsNothing);
 
     // Switch to Log tab and test interactive controls
     await tester.tap(find.text('Log'));
